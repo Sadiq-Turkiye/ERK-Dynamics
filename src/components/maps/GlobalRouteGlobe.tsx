@@ -81,17 +81,6 @@ const routeLabels = markets.map((market) => ({
   routeLabel: true,
 }));
 
-const points = [ISTANBUL, ...markets].map((city) => ({
-  ...city,
-  color: "hub" in city ? "#7cf0ff" : "#2ec6dc",
-  altitude: "hub" in city ? 0.02 : 0.01,
-  radius: "hub" in city ? 0.55 : 0.32,
-  labelColor: "hub" in city ? "#8ff0fb" : "rgba(255,255,255,0.96)",
-  labelSize: "hub" in city ? 1.55 : 1.08,
-  labelAltitude: "hub" in city ? 0.1 : 0.05,
-  label: `<div class="erk-globe-tooltip"><strong>${city.name}</strong><span>${"hub" in city ? "ERK DYNAMICS HUB" : "CONNECTED MARKET"}</span></div>`,
-}));
-
 const routes = markets.map((market, index) => ({
   startLat: ISTANBUL.lat,
   startLng: ISTANBUL.lng,
@@ -152,14 +141,6 @@ export function GlobalRouteGlobe() {
         .showAtmosphere(true)
         .atmosphereColor("#8fd4e6")
         .atmosphereAltitude(0.2)
-        .pointsData(points)
-        .pointLat("lat")
-        .pointLng("lng")
-        .pointColor("color")
-        .pointAltitude("altitude")
-        .pointRadius("radius")
-        .pointLabel("label")
-        .pointsTransitionDuration(700)
         .htmlElementsData([ISTANBUL, ...routeLabels])
         .htmlLat("lat")
         .htmlLng("lng")
@@ -196,10 +177,6 @@ export function GlobalRouteGlobe() {
       controls.enableRotate = false;
       controls.enableZoom = false;
       controls.enablePan = false;
-
-      globe.onPointHover((point) => {
-        mount.style.cursor = point ? "pointer" : "default";
-      });
 
       resizeObserver = new ResizeObserver(() => {
         if (!mountRef.current || disposed) return;

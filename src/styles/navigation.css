@@ -370,6 +370,26 @@
   color: #fff;
   background: var(--cyan);
 }
+.nav-exoskeleton-note {
+  margin: 14px 0 0;
+  overflow: hidden;
+  color: var(--cyan);
+  font:
+    600 9px/1.3 "IBM Plex Mono",
+    monospace;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  text-transform: uppercase;
+}
+.menu-exoskeleton-note {
+  margin: 10px 0 0;
+  color: var(--cyan);
+  font:
+    600 10px/1.3 "IBM Plex Mono",
+    monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
 .nav-exoskeleton-products b {
   font-size: 15px;
   font-weight: 600;

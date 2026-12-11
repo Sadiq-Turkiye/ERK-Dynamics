@@ -1,9 +1,7 @@
-import type { RefObject } from "react";
-
-export function HeroArtwork({ stageRef }: { stageRef: RefObject<HTMLDivElement | null> }) {
+export function HeroArtwork() {
   return (
     <div className="erkAboutVisual" aria-hidden="true">
-      <div ref={stageRef} className="erkAboutVisualStage">
+      <div className="erkAboutVisualStage">
         <svg
           className="erkAboutVisualSvg"
           viewBox="0 0 1600 900"

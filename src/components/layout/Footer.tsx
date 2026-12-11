@@ -1,5 +1,6 @@
 import { site } from "@/content/site";
 import Link from "next/link";
+import { externalLinkProps } from "@/lib/links";
 import { Logo } from "./Logo";
 import { FooterTechnologyMotifs } from "./FooterTechnologyMotifs";
 import { PhoneIcon, MailIcon, LinkedInIcon } from "@/components/ui/ContactIcons";
@@ -38,12 +39,7 @@ export function Footer() {
             </span>
             {site.email}
           </a>
-          <a
-            href={site.linkedIn}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="ERK Dynamics on LinkedIn"
-          >
+          <a href={site.linkedIn} {...externalLinkProps} aria-label="ERK Dynamics on LinkedIn">
             <span className="footer-contact-icon" aria-hidden="true">
               <LinkedInIcon />
             </span>

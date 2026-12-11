@@ -662,6 +662,12 @@
 .home-partner-grid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
+/* An odd partner out keeps the same card width and sits centred on its own row. */
+.home-partner-grid > li:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: calc((100% - 24px) / 2);
+}
 .home-partner-card {
   height: 100%;
   display: grid;
@@ -903,6 +909,9 @@
   }
   .home-partner-grid {
     grid-template-columns: 1fr;
+  }
+  .home-partner-grid > li:last-child:nth-child(odd) {
+    width: 100%;
   }
   .home-figure-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));

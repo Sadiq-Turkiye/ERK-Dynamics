@@ -1,102 +1,41 @@
 "use client";
 import { Arrow } from "@/components/ui/Arrow";
 import { PartnerArt, TechGlyph, HomeRouteMap, HomeRouteMapBlock } from "./HomeArtwork";
-import { useLayerParallax } from "@/hooks/useLayerParallax";
 import { technologies, partners, productImages, figures } from "@/content/home";
 
 import Image from "next/image";
 import Link from "next/link";
-import { CSSProperties, useEffect, useRef } from "react";
+import { CSSProperties, useRef } from "react";
+
+import { useCountUp } from "@/hooks/useCountUp";
+import { useScrollReveal } from "@/hooks/useScrollReveal";
+import { externalLinkProps } from "@/lib/links";
 
 import { publishedProducts } from "@/content/products";
 
+/** Staggers the reveal of each item in a list. */
+const revealDelay = (index: number) => ({ "--reveal-i": index }) as CSSProperties;
+
 export function HomePage() {
   const mainRef = useRef<HTMLElement>(null);
-  const { heroRef, moveHero, resetHero } = useLayerParallax();
   const figuresRef = useRef<HTMLElement>(null);
-  const featured = publishedProducts;
 
   // Elements rise into place as they enter the viewport. The hiding styles are gated
-  // behind `.reveal-ready`, which only this effect adds, so the page stays fully
-  // readable if the script never runs or motion is reduced.
-  useEffect(() => {
-    const root = mainRef.current;
-    if (
-      !root ||
-      !("IntersectionObserver" in window) ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    )
-      return;
-    const targets = Array.from(root.querySelectorAll<HTMLElement>("[data-reveal]"));
-    if (!targets.length) return;
-
-    root.classList.add("reveal-ready");
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          entry.target.classList.add("is-revealed");
-          observer.unobserve(entry.target);
-        }
-      },
-      { rootMargin: "0px 0px -10% 0px", threshold: 0.1 },
-    );
-
-    targets.forEach((element) => observer.observe(element));
-    return () => observer.disconnect();
-  }, []);
-
-  // The figures count up the first time the band is reached. Values are written
-  // into the markup too, so they are correct before (and without) the script.
-  useEffect(() => {
-    const band = figuresRef.current;
-    if (!band) return;
-    const counters = Array.from(band.querySelectorAll<HTMLElement>("[data-count-to]"));
-    if (!counters.length) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    let raf = 0;
-    const run = () => {
-      const started = performance.now();
-      const step = (now: number) => {
-        // easeOutCubic, so the numbers land softly rather than stopping dead.
-        const t = Math.min(1, (now - started) / 900);
-        const eased = 1 - (1 - t) ** 3;
-        counters.forEach((node) => {
-          const target = Number(node.dataset.countTo);
-          node.textContent = String(Math.round(target * eased));
-        });
-        if (t < 1) raf = requestAnimationFrame(step);
-      };
-      raf = requestAnimationFrame(step);
-    };
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          observer.disconnect();
-          run();
-        }
-      },
-      { threshold: 0.4 },
-    );
-
-    observer.observe(band);
-    return () => {
-      observer.disconnect();
-      cancelAnimationFrame(raf);
-    };
-  }, []);
+  // behind `.reveal-ready`, so the page stays fully readable if the script never runs.
+  useScrollReveal(mainRef, {
+    selector: "[data-reveal]",
+    visibleClass: "is-revealed",
+    armClass: "reveal-ready",
+    threshold: 0.1,
+    rootMargin: "0px 0px -10% 0px",
+  });
+  useCountUp(figuresRef);
 
   return (
     <main className="home-page" ref={mainRef}>
       <section
-        ref={heroRef}
         className="page-hero hero-partners technology-hero hero-home"
         aria-labelledby="home-title"
-        onPointerMove={moveHero}
-        onPointerLeave={resetHero}
       >
         <div className="technology-hero__background" aria-hidden="true" />
 
@@ -151,7 +90,7 @@ export function HomePage() {
 
         <ul className="home-figure-list">
           {figures.map((figure, index) => (
-            <li key={figure.label} data-reveal style={{ "--reveal-i": index } as CSSProperties}>
+            <li key={figure.label} data-reveal style={revealDelay(index)}>
               <strong>
                 <span data-count-to={figure.value}>{figure.value}</span>
                 {figure.suffix}
@@ -177,13 +116,11 @@ export function HomePage() {
         <ul className="home-tech-grid">
           {technologies.map((item, index) => {
             // Two of the three categories are handled by the ERK Group company.
-            const CardTag = "external" in item && item.external ? "a" : Link;
-            const externalProps =
-              "external" in item && item.external
-                ? { target: "_blank" as const, rel: "noopener noreferrer" }
-                : {};
+            const isExternal = "external" in item && item.external;
+            const CardTag = isExternal ? "a" : Link;
+            const externalProps = isExternal ? externalLinkProps : {};
             return (
-              <li key={item.id} data-reveal style={{ "--reveal-i": index } as CSSProperties}>
+              <li key={item.id} data-reveal style={revealDelay(index)}>
                 <CardTag className="home-tech-card" href={item.href} {...externalProps}>
                   <span className="home-tech-shine" aria-hidden="true" />
                   <span className="home-tech-frame" aria-hidden="true" />
@@ -221,8 +158,8 @@ export function HomePage() {
         </div>
 
         <ul className="home-product-grid">
-          {featured.map((item, index) => (
-            <li key={item.slug} data-reveal style={{ "--reveal-i": index } as CSSProperties}>
+          {publishedProducts.map((item, index) => (
+            <li key={item.slug} data-reveal style={revealDelay(index)}>
               <Link className="home-product-card" href={`/products/${item.slug}`}>
                 {productImages[item.slug] && (
                   <span className="home-product-media">
@@ -264,7 +201,7 @@ export function HomePage() {
 
         <ul className="home-partner-grid">
           {partners.map((item, index) => (
-            <li key={item.id} data-reveal style={{ "--reveal-i": index } as CSSProperties}>
+            <li key={item.id} data-reveal style={revealDelay(index)}>
               <article className="home-partner-card">
                 <div className="home-partner-body">
                   <span className="home-partner-logo">
@@ -277,14 +214,15 @@ export function HomePage() {
                       <li key={tag}>{tag}</li>
                     ))}
                   </ul>
-                  <a
-                    className="home-partner-link"
-                    href={item.website}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    Partner website <span className="site-arrow" aria-hidden="true" />
-                  </a>
+                  {item.website ? (
+                    <a className="home-partner-link" href={item.website} {...externalLinkProps}>
+                      Partner website <span className="site-arrow" aria-hidden="true" />
+                    </a>
+                  ) : (
+                    <Link className="home-partner-link" href="/partners">
+                      Meet the partner <span className="site-arrow" aria-hidden="true" />
+                    </Link>
+                  )}
                 </div>
 
                 {/* The artwork gets its own panel so it can never sit under the copy. */}

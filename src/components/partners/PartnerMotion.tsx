@@ -1,5 +1,60 @@
-export function PartnerMotion({ name }: { name: "Auxivo" | "LEICE" }) {
-  if (name === "Auxivo") {
+import type { PartnerId } from "@/content/partners";
+
+export function PartnerMotion({ id }: { id: PartnerId }) {
+  if (id === "epochal") {
+    // Methanol in, hydrogen reformed inside the cabinet, clean power out.
+    return (
+      <div className="partner-motion-object partner-motion-object--epochal" aria-hidden="true">
+        <svg viewBox="0 0 300 300">
+          <circle
+            className="partner-motion-orbit partner-motion-orbit--one"
+            cx="150"
+            cy="150"
+            r="112"
+          />
+          <circle
+            className="partner-motion-orbit partner-motion-orbit--two"
+            cx="150"
+            cy="150"
+            r="82"
+          />
+          <g className="partner-epochal-unit">
+            <path d="M112 92h76v122h-76Z" />
+            <path d="M124 108h22M124 116h22M124 124h22M124 132h22" />
+            <path d="M124 166h22M124 174h22M124 182h22M124 190h22" />
+            <path d="M118 214v10M182 214v10" />
+          </g>
+          <path className="partner-epochal-cell" d="M170 140l-9 16h12l-6 14" />
+          <path
+            className="partner-epochal-drop"
+            d="M58 128c-9 13-14 21-14 28a14 14 0 0 0 28 0c0-7-5-15-14-28Z"
+          />
+          <path className="partner-motion-flow" d="M72 160h40" pathLength="1" />
+          <path
+            className="partner-motion-flow partner-motion-flow--delay"
+            d="M188 150h56"
+            pathLength="1"
+          />
+          <path className="partner-motion-signal" d="M150 92c0-22 18-34 40-38" pathLength="1" />
+          <circle
+            className="partner-motion-joint partner-motion-joint--one"
+            cx="190"
+            cy="54"
+            r="5"
+          />
+          <circle
+            className="partner-motion-joint partner-motion-joint--two"
+            cx="248"
+            cy="150"
+            r="5"
+          />
+        </svg>
+        <span>HYDROGEN POWER</span>
+      </div>
+    );
+  }
+
+  if (id === "auxivo") {
     return (
       <div className="partner-motion-object partner-motion-object--auxivo" aria-hidden="true">
         <svg viewBox="0 0 260 300">

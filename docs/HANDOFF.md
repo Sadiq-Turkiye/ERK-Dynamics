@@ -20,7 +20,7 @@
 
 ## Content items to confirm with the client
 
-The existing homepage says **three global technology partners**, while the published partner cards and directory name **Auxivo and LEICE**. The cleanup preserves the supplied business claim; confirm whether a third partner should be added or the statistic changed.
+The homepage figure of **three global technology partners** now matches the directory: Auxivo, LEICE and Epochal H.E (Guangzhou Epochal Hydrogen Electric Technology). Epochal's official website has not been confirmed, so its cards link to the contact and partners pages instead; set `website` in `src/content/partners.ts` and `src/content/home.ts` once it is supplied.
 
 Product specifications, certifications, and performance claims still need approved manufacturer material. The product pages currently explain that detailed technical values will be published from approved documentation.
 

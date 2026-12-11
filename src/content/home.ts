@@ -51,6 +51,16 @@ export const partners = [
     tags: ["LiDAR systems", "Remote sensing"],
     website: "https://www.leice-lidar.com/en/",
   },
+  {
+    id: "epochal",
+    name: "Epochal H.E",
+    logo: "/media/partners/epochal-logo.png",
+    origin: "",
+    description:
+      "Methanol-to-hydrogen power generators supplying dependable, lower-carbon electricity to remote and off-grid sites.",
+    tags: ["Hydrogen power", "Off-grid energy"],
+    website: null,
+  },
 ] as const;
 
 export const productImages: Record<string, string> = {

@@ -10,6 +10,12 @@ export default defineConfig([
     rules: {
       // Static export serves pre-sized images directly; no Next image server exists.
       "@next/next/no-img-element": "off",
+      // Unused code is checked here rather than with tsc's noUnusedLocals/Parameters,
+      // which would also flag Next's generated .next/dev/types files.
+      "@typescript-eslint/no-unused-vars": [
+        "error",
+        { args: "all", argsIgnorePattern: "^_", varsIgnorePattern: "^_" },
+      ],
     },
   },
   globalIgnores([

@@ -1,17 +1,8 @@
 "use client";
-import { useLayerParallax } from "@/hooks/useLayerParallax";
 
 export function PartnerTechnologyHero() {
-  const { heroRef, moveHero, resetHero } = useLayerParallax();
-
   return (
-    <section
-      ref={heroRef}
-      className="page-hero hero-partners technology-hero"
-      id="technologyHero"
-      onPointerMove={moveHero}
-      onPointerLeave={resetHero}
-    >
+    <section className="page-hero hero-partners technology-hero" id="technologyHero">
       <div className="technology-hero__background" aria-hidden="true" />
 
       <svg
