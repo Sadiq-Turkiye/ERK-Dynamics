@@ -8,6 +8,8 @@ type Partner = {
   description: string;
   /** Leave null until the partner's official site is confirmed; the button is hidden. */
   website: string | null;
+  /** External page for the "Products & Services" button; omit to use our own products page. */
+  productsHref?: string;
   logo: string;
   logoWidth: number;
   logoHeight: number;
@@ -46,6 +48,7 @@ export const partners: readonly Partner[] = [
     description:
       "Methanol-to-hydrogen power generators delivering reliable, lower-carbon electricity for telecom base stations and remote, off-grid sites.",
     website: null,
+    productsHref: "https://www.think-metric.co/products/detail/tm-mhg-3500",
     logo: "/media/partners/epochal-logo.png",
     logoWidth: 998,
     logoHeight: 322,
