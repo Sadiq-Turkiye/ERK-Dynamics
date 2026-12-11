@@ -30,8 +30,6 @@ export function GlobalRouteMap() {
           <text className="erkRouteMapKeyText" x={20} y={0}>
             İstanbul hub
           </text>
-          <circle className="erkRouteMapDotHalo" cx={6} cy={20} r={6} />
-          <circle className="erkRouteMapDot" cx={6} cy={20} r={3} />
           <text className="erkRouteMapKeyText" x={20} y={24}>
             Served market
           </text>

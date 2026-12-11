@@ -128,19 +128,6 @@ export function RouteMapRoutes({ prefix, labels = false }: { prefix: string; lab
               stroke={`url(#${prefix}-arc)`}
               pathLength={1}
             />
-            <circle className="erkRouteMapPulse" r={2.8}>
-              {/* SMIL rather than a CSS motion path: it is the one technique every
-                  current browser animates natively inside an inline SVG. */}
-              <animateMotion
-                path={route.d}
-                dur={`${(4.2 + route.length / 130).toFixed(1)}s`}
-                begin={`${(index * 0.55).toFixed(2)}s`}
-                repeatCount="indefinite"
-                keyPoints="0;1"
-                keyTimes="0;1"
-                calcMode="linear"
-              />
-            </circle>
           </g>
         ))}
       </g>
@@ -150,8 +137,6 @@ export function RouteMapRoutes({ prefix, labels = false }: { prefix: string; lab
           const label = LABELS[route.id];
           return (
             <g key={route.id}>
-              <circle className="erkRouteMapDotHalo" cx={route.x} cy={route.y} r={8} />
-              <circle className="erkRouteMapDot" cx={route.x} cy={route.y} r={4.3} />
               {labels ? (
                 <text
                   className="erkRouteMapLabel"

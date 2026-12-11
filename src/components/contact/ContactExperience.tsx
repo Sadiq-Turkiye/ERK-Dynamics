@@ -1,56 +1,18 @@
 "use client";
 import { validateContact, enquiryIntent, createReference, submitEnquiry } from "@/lib/forms";
 import { site } from "@/content/site";
+import { externalLinkProps } from "@/lib/links";
 import { FloatingField } from "@/components/forms/FloatingField";
 import { helpOptions, productOptions, countryOptions, processSteps } from "@/content/contact";
 
 import Image from "next/image";
-import { FormEvent, PointerEvent as ReactPointerEvent, useEffect, useRef, useState } from "react";
+import { FormEvent, useState } from "react";
 
 export function ContactExperience() {
   const [status, setStatus] = useState<"idle" | "sending" | "success" | "error">("idle");
   const [mapLoaded, setMapLoaded] = useState(false);
   const [reference, setReference] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const contactHeroRef = useRef<HTMLElement>(null);
-  const contactVisualRef = useRef<HTMLDivElement>(null);
-  const contactFrameRef = useRef<number | null>(null);
-
-  useEffect(
-    () => () => {
-      if (contactFrameRef.current !== null) cancelAnimationFrame(contactFrameRef.current);
-    },
-    [],
-  );
-
-  const move = (event: ReactPointerEvent<HTMLElement>) => {
-    if (
-      matchMedia("(pointer: coarse)").matches ||
-      matchMedia("(prefers-reduced-motion: reduce)").matches
-    )
-      return;
-
-    const clientX = event.clientX;
-    const clientY = event.clientY;
-    if (contactFrameRef.current !== null) cancelAnimationFrame(contactFrameRef.current);
-
-    contactFrameRef.current = requestAnimationFrame(() => {
-      const hero = contactHeroRef.current;
-      const visual = contactVisualRef.current;
-      if (!hero || !visual) return;
-      const rect = hero.getBoundingClientRect();
-      const x = (clientX - rect.left) / rect.width - 0.5;
-      const y = (clientY - rect.top) / rect.height - 0.5;
-      visual.style.setProperty("--parallax-x", `${(x * 30).toFixed(2)}px`);
-      visual.style.setProperty("--parallax-y", `${(y * 20).toFixed(2)}px`);
-    });
-  };
-  const resetTilt = () => {
-    if (contactFrameRef.current !== null) cancelAnimationFrame(contactFrameRef.current);
-    contactVisualRef.current?.style.setProperty("--parallax-x", "0px");
-    contactVisualRef.current?.style.setProperty("--parallax-y", "0px");
-  };
-
   const validate = (form: HTMLFormElement) => {
     const data = new FormData(form);
     const next = validateContact(data);
@@ -94,13 +56,7 @@ export function ContactExperience() {
 
   return (
     <main className="contact-simple">
-      <section
-        ref={contactHeroRef}
-        className="contact-hero"
-        id="contactHero"
-        onPointerMove={move}
-        onPointerLeave={resetTilt}
-      >
+      <section className="contact-hero" id="contactHero">
         <div className="contact-hero__grid" aria-hidden="true" />
         <div className="contact-hero__inner">
           <div className="contact-hero-copy contact-hero__copy">
@@ -123,12 +79,7 @@ export function ContactExperience() {
             </div>
           </div>
 
-          <div
-            ref={contactVisualRef}
-            className="contact-hero__visual"
-            data-parallax
-            aria-hidden="true"
-          >
+          <div className="contact-hero__visual" data-parallax aria-hidden="true">
             <div className="contact-hero__halo" />
             <Image
               className="contact-hero__dragonfly"
@@ -286,12 +237,7 @@ export function ContactExperience() {
             <div>
               <dt>WHATSAPP</dt>
               <dd>
-                <a
-                  className="contact-location-link"
-                  href={site.whatsapp}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
+                <a className="contact-location-link" href={site.whatsapp} {...externalLinkProps}>
                   <span>WhatsApp</span>
                   <span className="site-arrow" aria-hidden="true" />
                 </a>

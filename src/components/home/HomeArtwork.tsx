@@ -33,6 +33,31 @@ export function PartnerArt({ id }: { id: string }) {
     );
   }
 
+  // Epochal: a generator cabinet taking in methanol and sending power out.
+  if (id === "epochal") {
+    return (
+      <g>
+        <g className="home-partner-frame">
+          <path d="M122 44h56v118h-56z" />
+          <path d="M132 60h18M132 68h18M132 76h18M132 126h18M132 134h18M132 142h18" />
+          <path d="M128 162v10M172 162v10" />
+          <path d="M60 86c-8 11-12 18-12 24a12 12 0 0 0 24 0c0-6-4-13-12-24z" />
+        </g>
+        <path className="home-partner-flow" d="M74 112h46" pathLength="1" />
+        <path
+          className="home-partner-flow home-partner-flow--late"
+          d="M180 102h82"
+          pathLength="1"
+        />
+        <path className="home-partner-arc" d="m164 86-8 14h10l-6 14" pathLength="1" />
+        <g className="home-partner-node">
+          <circle cx="60" cy="110" r="5" />
+          <circle cx="266" cy="102" r="5" />
+        </g>
+      </g>
+    );
+  }
+
   // LEICE: a sensor head sweeping the space in front of it.
   return (
     <g>

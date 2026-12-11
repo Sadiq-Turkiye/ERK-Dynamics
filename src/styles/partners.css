@@ -252,6 +252,9 @@
   height: auto;
   object-fit: contain;
 }
+.partner-logo-stage .partner-logo--epochal {
+  max-width: 480px;
+}
 .partner-logo-stage .partner-logo--auxivo {
   transform: scale(1.22);
 }
@@ -475,6 +478,29 @@
   transform-box: view-box;
   transform-origin: 150px 147px;
   animation: partnerLidarSweep 3.8s ease-in-out infinite alternate;
+}
+.partner-epochal-unit {
+  opacity: 0.88;
+}
+.partner-epochal-drop {
+  opacity: 0.72;
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: partnerDropBob 3.2s ease-in-out infinite;
+}
+.partner-epochal-cell {
+  stroke-width: 1.8 !important;
+  animation: partnerCellGlow 2.4s ease-in-out infinite;
+}
+@keyframes partnerDropBob {
+  50% {
+    transform: translateY(-5px);
+  }
+}
+@keyframes partnerCellGlow {
+  50% {
+    opacity: 0.35;
+  }
 }
 @keyframes partnerObjectFloat {
   to {

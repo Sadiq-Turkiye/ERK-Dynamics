@@ -2,9 +2,19 @@
 import { site } from "@/content/site";
 import { Logo } from "./Logo";
 import { nav, productCategories } from "@/content/navigation";
+import { publishedProducts } from "@/content/products";
+import { useReloadOnSamePageLink } from "@/hooks/useReloadOnSamePageLink";
+import { externalLinkProps } from "@/lib/links";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+
+const PRODUCTS_NAV_HREF = "products-services";
+const EXOSKELETON_CATEGORY = "Exoskeleton";
+const EXCLUSIVE_NOTE = "Exclusive distributor for Türkiye";
+
+const productHref = (slug: string) => `/products/${slug}`;
+
 export function SiteHeader() {
   const pathname = usePathname();
   return <HeaderForPath key={pathname} pathname={pathname} />;
@@ -16,71 +26,20 @@ function HeaderForPath({ pathname }: { pathname: string }) {
   const [open, setOpen] = useState(false);
   const [productsOpen, setProductsOpen] = useState(false);
   const [exoskeletonsOpen, setExoskeletonsOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  const [onDark, setOnDark] = useState(isProduct);
-  useEffect(() => {
-    const fn = () => setScrolled(scrollY > 24);
-    fn();
-    addEventListener("scroll", fn, { passive: true });
-    return () => removeEventListener("scroll", fn);
-  }, []);
-  useEffect(() => {
-    if (!isProduct) return;
-    const probeY = 40;
-    const fn = () => {
-      const lights = document.querySelectorAll<HTMLElement>("[data-header-light]");
-      let overLight = false;
-      lights.forEach((el) => {
-        const r = el.getBoundingClientRect();
-        if (r.top <= probeY && r.bottom >= probeY) overLight = true;
-      });
-      setOnDark(!overLight);
-    };
-    fn();
-    addEventListener("scroll", fn, { passive: true });
-    addEventListener("resize", fn);
-    return () => {
-      removeEventListener("scroll", fn);
-      removeEventListener("resize", fn);
-    };
-  }, [isProduct, pathname]);
+  const scrolled = useScrolledPast(24);
+  const onDark = useHeaderOnDark(isProduct);
+  useReloadOnSamePageLink();
 
-  // Clicking a link to the page you are already on reloads it instead of doing
-  // nothing. One document-level handler covers the header, the mobile menu, the
-  // footer and the logo without wiring every link individually.
-  useEffect(() => {
-    const stripSlash = (value: string) => value.replace(/\/+$/, "");
+  const toggleMenu = () => {
+    const nextOpen = !open;
+    setOpen(nextOpen);
+    // Opening the menu on a product page expands the path to that product.
+    if (nextOpen) {
+      setProductsOpen(isProduct);
+      setExoskeletonsOpen(isProduct);
+    }
+  };
 
-    const reloadOnSamePage = (event: MouseEvent) => {
-      if (event.defaultPrevented || event.button !== 0) return;
-      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-
-      const anchor = (event.target as Element | null)?.closest?.("a");
-      if (!anchor || anchor.hasAttribute("download")) return;
-      if (anchor.target && anchor.target !== "_self") return;
-
-      const href = anchor.getAttribute("href");
-      if (!href || href.startsWith("#")) return;
-
-      const url = new URL(href, window.location.href);
-      // Leave other origins, in-page anchors and mailto/tel links alone.
-      if (url.origin !== window.location.origin || url.hash) return;
-      if (stripSlash(url.pathname) !== stripSlash(window.location.pathname)) return;
-
-      event.preventDefault();
-      // Stop next/link's own handler, which would swallow the click as a no-op.
-      event.stopPropagation();
-      // Land at the top rather than wherever the reader had scrolled to.
-      if ("scrollRestoration" in history) history.scrollRestoration = "manual";
-      window.location.reload();
-    };
-
-    // Capture phase: React attaches its listeners to the root container, so a
-    // bubbling listener would arrive after next/link had already cancelled the
-    // event and marked it handled.
-    document.addEventListener("click", reloadOnSamePage, true);
-    return () => document.removeEventListener("click", reloadOnSamePage, true);
-  }, []);
   return (
     <>
       <a href="#main" className="skip">
@@ -92,102 +51,13 @@ function HeaderForPath({ pathname }: { pathname: string }) {
         <Logo />
         <nav className="desktop-nav" aria-label="Primary">
           {nav.map(([href, label]) =>
-            href === "products-services" ? (
-              <div className="nav-products" key={href}>
-                <Link
-                  href={`/${href}`}
-                  className={
-                    currentPath === `/${href}` || currentPath.startsWith("/products/")
-                      ? "active"
-                      : ""
-                  }
-                  aria-haspopup="true"
-                >
-                  {label}
-                </Link>
-                <div className="nav-products-dropdown">
-                  <div className="nav-products-dropdown-head">
-                    <div>
-                      <span className="nav-products-eyebrow">Product categories</span>
-                      <strong></strong>
-                    </div>
-                    <Link href="/products-services">
-                      View all technologies <span className="site-arrow" aria-hidden="true" />
-                    </Link>
-                  </div>
-                  <div className="nav-products-grid">
-                    {productCategories.map((category) =>
-                      category.name === "Exoskeleton" ? (
-                        <div
-                          key={category.name}
-                          className={`nav-product-category nav-product-category--exoskeletons ${isProduct ? "is-current" : ""}`}
-                        >
-                          <strong>{category.name}</strong>
-                          <div className="nav-exoskeleton-products">
-                            <Link
-                              href="/products/auxivo-omnisuit"
-                              className={
-                                currentPath === "/products/auxivo-omnisuit" ? "is-active" : ""
-                              }
-                              aria-current={
-                                currentPath === "/products/auxivo-omnisuit" ? "page" : undefined
-                              }
-                            >
-                              <b>OmniSuit</b>
-                            </Link>
-                            <Link
-                              href="/products/auxivo-liftsuit"
-                              className={
-                                currentPath === "/products/auxivo-liftsuit" ? "is-active" : ""
-                              }
-                              aria-current={
-                                currentPath === "/products/auxivo-liftsuit" ? "page" : undefined
-                              }
-                            >
-                              <b>LiftSuit</b>
-                            </Link>
-                            <Link
-                              href="/products/auxivo-deltasuit"
-                              className={
-                                currentPath === "/products/auxivo-deltasuit" ? "is-active" : ""
-                              }
-                              aria-current={
-                                currentPath === "/products/auxivo-deltasuit" ? "page" : undefined
-                              }
-                            >
-                              <b>DeltaSuit</b>
-                            </Link>
-                            <Link
-                              href="/products/auxivo-carrysuit"
-                              className={
-                                currentPath === "/products/auxivo-carrysuit" ? "is-active" : ""
-                              }
-                              aria-current={
-                                currentPath === "/products/auxivo-carrysuit" ? "page" : undefined
-                              }
-                            >
-                              <b>CarrySuit</b>
-                            </Link>
-                          </div>
-                        </div>
-                      ) : (
-                        <a
-                          key={category.name}
-                          className="nav-product-category"
-                          href={category.href}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          <strong>{category.name}</strong>
-                          <i>
-                            Visit Think Metric <span className="site-arrow" aria-hidden="true" />
-                          </i>
-                        </a>
-                      ),
-                    )}
-                  </div>
-                </div>
-              </div>
+            href === PRODUCTS_NAV_HREF ? (
+              <DesktopProductsMenu
+                key={href}
+                label={label}
+                currentPath={currentPath}
+                isProduct={isProduct}
+              />
             ) : (
               <Link
                 key={href}
@@ -202,14 +72,7 @@ function HeaderForPath({ pathname }: { pathname: string }) {
         <div className="header-actions">
           <button
             className="menu-button"
-            onClick={() => {
-              const nextOpen = !open;
-              setOpen(nextOpen);
-              if (nextOpen) {
-                setProductsOpen(isProduct);
-                setExoskeletonsOpen(isProduct);
-              }
-            }}
+            onClick={toggleMenu}
             aria-expanded={open}
             aria-controls="site-menu"
           >
@@ -228,116 +91,21 @@ function HeaderForPath({ pathname }: { pathname: string }) {
         <div className="menu-grid">
           <div className="menu-links">
             {nav.map(([href, label], i) =>
-              href === "products-services" ? (
-                <div className={`menu-product-group ${productsOpen ? "is-open" : ""}`} key={href}>
-                  <div className="menu-disclosure">
-                    <Link
-                      className="menu-disclosure-link"
-                      href={`/${href}`}
-                      onClick={() => setOpen(false)}
-                    >
-                      <small>0{i + 1}</small>
-                      <span>{label}</span>
-                    </Link>
-                    <button
-                      className="menu-disclosure-toggle"
-                      type="button"
-                      aria-expanded={productsOpen}
-                      aria-controls="mobile-product-categories"
-                      aria-label={`${productsOpen ? "Hide" : "Show"} product categories`}
-                      onClick={() => {
-                        setProductsOpen((current) => !current);
-                        if (productsOpen) setExoskeletonsOpen(false);
-                      }}
-                    >
-                      <i className="menu-chevron" aria-hidden="true" />
-                    </button>
-                  </div>
-                  <div
-                    id="mobile-product-categories"
-                    className="menu-product-categories"
-                    hidden={!productsOpen}
-                  >
-                    {productCategories.map((category) =>
-                      category.name === "Exoskeleton" ? (
-                        <div
-                          key={category.name}
-                          className={`menu-exoskeleton-category ${exoskeletonsOpen ? "is-open" : ""}`}
-                        >
-                          <button
-                            className="menu-category-disclosure"
-                            type="button"
-                            aria-expanded={exoskeletonsOpen}
-                            aria-controls="mobile-exoskeleton-products"
-                            onClick={() => setExoskeletonsOpen((current) => !current)}
-                          >
-                            <strong>{category.name}</strong>
-                            <i className="menu-chevron" aria-hidden="true" />
-                          </button>
-                          <div
-                            id="mobile-exoskeleton-products"
-                            className="menu-exoskeleton-products"
-                            hidden={!exoskeletonsOpen}
-                          >
-                            <Link
-                              href="/products/auxivo-omnisuit"
-                              className={
-                                currentPath === "/products/auxivo-omnisuit" ? "is-active" : ""
-                              }
-                              aria-current={
-                                currentPath === "/products/auxivo-omnisuit" ? "page" : undefined
-                              }
-                            >
-                              <span>OmniSuit</span>
-                            </Link>
-                            <Link
-                              href="/products/auxivo-liftsuit"
-                              className={
-                                currentPath === "/products/auxivo-liftsuit" ? "is-active" : ""
-                              }
-                              aria-current={
-                                currentPath === "/products/auxivo-liftsuit" ? "page" : undefined
-                              }
-                            >
-                              <span>LiftSuit</span>
-                            </Link>
-                            <Link
-                              href="/products/auxivo-deltasuit"
-                              className={
-                                currentPath === "/products/auxivo-deltasuit" ? "is-active" : ""
-                              }
-                              aria-current={
-                                currentPath === "/products/auxivo-deltasuit" ? "page" : undefined
-                              }
-                            >
-                              <span>DeltaSuit</span>
-                            </Link>
-                            <Link
-                              href="/products/auxivo-carrysuit"
-                              className={
-                                currentPath === "/products/auxivo-carrysuit" ? "is-active" : ""
-                              }
-                              aria-current={
-                                currentPath === "/products/auxivo-carrysuit" ? "page" : undefined
-                              }
-                            >
-                              <span>CarrySuit</span>
-                            </Link>
-                          </div>
-                        </div>
-                      ) : (
-                        <a
-                          key={category.name}
-                          href={category.href}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          <strong>{category.name}</strong>
-                        </a>
-                      ),
-                    )}
-                  </div>
-                </div>
+              href === PRODUCTS_NAV_HREF ? (
+                <MobileProductsMenu
+                  key={href}
+                  label={label}
+                  index={i}
+                  currentPath={currentPath}
+                  productsOpen={productsOpen}
+                  exoskeletonsOpen={exoskeletonsOpen}
+                  onNavigate={() => setOpen(false)}
+                  onToggleProducts={() => {
+                    setProductsOpen((current) => !current);
+                    if (productsOpen) setExoskeletonsOpen(false);
+                  }}
+                  onToggleExoskeletons={() => setExoskeletonsOpen((current) => !current)}
+                />
               ) : (
                 <Link key={href} href={`/${href}`}>
                   <small>0{i + 1}</small>
@@ -348,18 +116,11 @@ function HeaderForPath({ pathname }: { pathname: string }) {
           </div>
           <aside>
             <p className="eyebrow">DIRECT ACCESS</p>
-            <Link href="/products/auxivo-omnisuit">
-              OmniSuit <span className="site-arrow" aria-hidden="true" />
-            </Link>
-            <Link href="/products/auxivo-liftsuit">
-              LiftSuit <span className="site-arrow" aria-hidden="true" />
-            </Link>
-            <Link href="/products/auxivo-deltasuit">
-              DeltaSuit <span className="site-arrow" aria-hidden="true" />
-            </Link>
-            <Link href="/products/auxivo-carrysuit">
-              CarrySuit <span className="site-arrow" aria-hidden="true" />
-            </Link>
+            {publishedProducts.map((product) => (
+              <Link key={product.slug} href={productHref(product.slug)}>
+                {product.name} <span className="site-arrow" aria-hidden="true" />
+              </Link>
+            ))}
             <Link href="/become-a-partner">
               Become a partner <span className="site-arrow" aria-hidden="true" />
             </Link>
@@ -372,4 +133,206 @@ function HeaderForPath({ pathname }: { pathname: string }) {
       </div>
     </>
   );
+}
+
+function DesktopProductsMenu({
+  label,
+  currentPath,
+  isProduct,
+}: {
+  label: string;
+  currentPath: string;
+  isProduct: boolean;
+}) {
+  return (
+    <div className="nav-products">
+      <Link
+        href={`/${PRODUCTS_NAV_HREF}`}
+        className={currentPath === `/${PRODUCTS_NAV_HREF}` || isProduct ? "active" : ""}
+        aria-haspopup="true"
+      >
+        {label}
+      </Link>
+      <div className="nav-products-dropdown">
+        <div className="nav-products-dropdown-head">
+          <div>
+            <span className="nav-products-eyebrow">Product categories</span>
+            <strong></strong>
+          </div>
+          <Link href="/products-services">
+            View all technologies <span className="site-arrow" aria-hidden="true" />
+          </Link>
+        </div>
+        <div className="nav-products-grid">
+          {productCategories.map((category) =>
+            category.name === EXOSKELETON_CATEGORY ? (
+              <div
+                key={category.name}
+                className={`nav-product-category nav-product-category--exoskeletons ${isProduct ? "is-current" : ""}`}
+              >
+                <strong>{category.name}</strong>
+                <div className="nav-exoskeleton-products">
+                  <ExoskeletonLinks currentPath={currentPath} labelTag="b" />
+                </div>
+                <p className="nav-exoskeleton-note">{EXCLUSIVE_NOTE}</p>
+              </div>
+            ) : (
+              <a
+                key={category.name}
+                className="nav-product-category"
+                href={category.href}
+                {...externalLinkProps}
+              >
+                <strong>{category.name}</strong>
+                <i>
+                  Visit Think Metric <span className="site-arrow" aria-hidden="true" />
+                </i>
+              </a>
+            ),
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function MobileProductsMenu({
+  label,
+  index,
+  currentPath,
+  productsOpen,
+  exoskeletonsOpen,
+  onNavigate,
+  onToggleProducts,
+  onToggleExoskeletons,
+}: {
+  label: string;
+  index: number;
+  currentPath: string;
+  productsOpen: boolean;
+  exoskeletonsOpen: boolean;
+  onNavigate: () => void;
+  onToggleProducts: () => void;
+  onToggleExoskeletons: () => void;
+}) {
+  return (
+    <div className={`menu-product-group ${productsOpen ? "is-open" : ""}`}>
+      <div className="menu-disclosure">
+        <Link className="menu-disclosure-link" href={`/${PRODUCTS_NAV_HREF}`} onClick={onNavigate}>
+          <small>0{index + 1}</small>
+          <span>{label}</span>
+        </Link>
+        <button
+          className="menu-disclosure-toggle"
+          type="button"
+          aria-expanded={productsOpen}
+          aria-controls="mobile-product-categories"
+          aria-label={`${productsOpen ? "Hide" : "Show"} product categories`}
+          onClick={onToggleProducts}
+        >
+          <i className="menu-chevron" aria-hidden="true" />
+        </button>
+      </div>
+      <div
+        id="mobile-product-categories"
+        className="menu-product-categories"
+        hidden={!productsOpen}
+      >
+        {productCategories.map((category) =>
+          category.name === EXOSKELETON_CATEGORY ? (
+            <div
+              key={category.name}
+              className={`menu-exoskeleton-category ${exoskeletonsOpen ? "is-open" : ""}`}
+            >
+              <button
+                className="menu-category-disclosure"
+                type="button"
+                aria-expanded={exoskeletonsOpen}
+                aria-controls="mobile-exoskeleton-products"
+                onClick={onToggleExoskeletons}
+              >
+                <strong>{category.name}</strong>
+                <i className="menu-chevron" aria-hidden="true" />
+              </button>
+              <div
+                id="mobile-exoskeleton-products"
+                className="menu-exoskeleton-products"
+                hidden={!exoskeletonsOpen}
+              >
+                <ExoskeletonLinks currentPath={currentPath} labelTag="span" />
+                <p className="menu-exoskeleton-note">{EXCLUSIVE_NOTE}</p>
+              </div>
+            </div>
+          ) : (
+            <a key={category.name} href={category.href} {...externalLinkProps}>
+              <strong>{category.name}</strong>
+            </a>
+          ),
+        )}
+      </div>
+    </div>
+  );
+}
+
+function ExoskeletonLinks({
+  currentPath,
+  labelTag: Label,
+}: {
+  currentPath: string;
+  labelTag: "b" | "span";
+}) {
+  return publishedProducts.map((product) => {
+    const href = productHref(product.slug);
+    const isCurrent = currentPath === href;
+    return (
+      <Link
+        key={product.slug}
+        href={href}
+        className={isCurrent ? "is-active" : ""}
+        aria-current={isCurrent ? "page" : undefined}
+      >
+        <Label>{product.name}</Label>
+      </Link>
+    );
+  });
+}
+
+/** True once the page has scrolled further than `offset` pixels. */
+function useScrolledPast(offset: number) {
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const update = () => setScrolled(window.scrollY > offset);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, [offset]);
+  return scrolled;
+}
+
+/**
+ * Product pages open on a dark hero, so the header starts in its dark style and
+ * switches back while it sits over a `[data-header-light]` section.
+ */
+function useHeaderOnDark(isProduct: boolean) {
+  const [onDark, setOnDark] = useState(isProduct);
+  useEffect(() => {
+    if (!isProduct) return;
+    const probeY = 40;
+    const update = () => {
+      const lights = document.querySelectorAll<HTMLElement>("[data-header-light]");
+      const overLight = Array.from(lights).some((element) => {
+        const rect = element.getBoundingClientRect();
+        return rect.top <= probeY && rect.bottom >= probeY;
+      });
+      setOnDark(!overLight);
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, [isProduct]);
+  return onDark;
 }

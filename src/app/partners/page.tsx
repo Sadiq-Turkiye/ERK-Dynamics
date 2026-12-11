@@ -4,6 +4,7 @@ import { partners } from "@/content/partners";
 import { staticPageMetadata } from "@/lib/metadata";
 import Image from "next/image";
 import Link from "next/link";
+import { externalLinkProps } from "@/lib/links";
 import { PartnerTechnologyHero } from "@/components/partners/PartnerTechnologyHero";
 import { PartnerReveal } from "@/components/partners/PartnerReveal";
 
@@ -26,14 +27,14 @@ export default function PartnersPage() {
 
         <PartnerReveal>
           {partners.map((partner) => (
-            <article className="partner-feature" key={partner.name}>
+            <article className="partner-feature" key={partner.id}>
               <div className="partner-logo-stage">
                 <Image
                   src={partner.logo}
                   alt={`${partner.name} logo`}
                   width={partner.logoWidth}
                   height={partner.logoHeight}
-                  className={`partner-logo partner-logo--${partner.name.toLowerCase()}`}
+                  className={`partner-logo partner-logo--${partner.id}`}
                   sizes="(max-width: 800px) 70vw, 34vw"
                 />
               </div>
@@ -44,16 +45,17 @@ export default function PartnersPage() {
                 </p>
                 <h3>{partner.name}</h3>
                 <p>{partner.description}</p>
-                <PartnerMotion name={partner.name} />
+                <PartnerMotion id={partner.id} />
                 <div className="partner-actions">
-                  <a
-                    className="button primary"
-                    href={partner.website}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    Partner Website <span className="site-arrow" aria-hidden="true" />
-                  </a>
+                  {partner.website ? (
+                    <a className="button primary" href={partner.website} {...externalLinkProps}>
+                      Partner Website <span className="site-arrow" aria-hidden="true" />
+                    </a>
+                  ) : (
+                    <Link className="button primary" href="/contact">
+                      Ask about {partner.name} <span className="site-arrow" aria-hidden="true" />
+                    </Link>
+                  )}
                   <Link className="button partner-products-button" href="/products-services">
                     Products &amp; Services <span className="site-arrow" aria-hidden="true" />
                   </Link>

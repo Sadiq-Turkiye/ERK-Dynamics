@@ -1,5 +1,21 @@
-export const partners = [
+export type PartnerId = "auxivo" | "leice" | "epochal";
+
+type Partner = {
+  id: PartnerId;
+  name: string;
+  number: string;
+  category: string;
+  description: string;
+  /** Leave null until the partner's official site is confirmed; the button is hidden. */
+  website: string | null;
+  logo: string;
+  logoWidth: number;
+  logoHeight: number;
+};
+
+export const partners: readonly Partner[] = [
   {
+    id: "auxivo",
     name: "Auxivo",
     number: "01",
     category: "Wearable robotics",
@@ -11,6 +27,7 @@ export const partners = [
     logoHeight: 98,
   },
   {
+    id: "leice",
     name: "LEICE",
     number: "02",
     category: "LiDAR technology",
@@ -21,4 +38,16 @@ export const partners = [
     logoWidth: 386,
     logoHeight: 118,
   },
-] as const;
+  {
+    id: "epochal",
+    name: "Epochal H.E",
+    number: "03",
+    category: "Hydrogen power",
+    description:
+      "Methanol-to-hydrogen power generators delivering reliable, lower-carbon electricity for telecom base stations and remote, off-grid sites.",
+    website: null,
+    logo: "/media/partners/epochal-logo.png",
+    logoWidth: 998,
+    logoHeight: 322,
+  },
+];

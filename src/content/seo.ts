@@ -22,10 +22,10 @@ export const pageSeo = {
     type: "CollectionPage",
   },
   "/partners": {
-    title: "Technology Partners: Auxivo & LEICE",
+    title: "Technology Partners: Auxivo, LEICE & Epochal H.E",
     label: "Partners",
     description:
-      "Meet ERK Dynamics technology partners Auxivo and LEICE. Explore passive exoskeletons and LiDAR technologies for industrial applications in Türkiye.",
+      "Meet ERK Dynamics technology partners Auxivo, LEICE and Epochal H.E. Explore exoskeletons, LiDAR and hydrogen power for industrial applications in Türkiye.",
     type: "CollectionPage",
   },
   "/about": {

@@ -4,89 +4,26 @@ import { HeroArtwork } from "./HeroArtwork";
 import { principles } from "@/content/about";
 
 import Link from "next/link";
-import { PointerEvent, useEffect, useRef } from "react";
+import { useRef } from "react";
+import { useScrollReveal } from "@/hooks/useScrollReveal";
 import { GlobalRouteGlobe } from "@/components/maps/GlobalRouteGlobe";
 
 export function AboutExperience() {
-  const visualRef = useRef<HTMLDivElement>(null);
-  const frameRef = useRef<number | null>(null);
-
-  useEffect(() => {
-    const items = Array.from(document.querySelectorAll<HTMLElement>(".erkAboutPrinciple"));
-    const revealAll = () => items.forEach((item) => item.classList.add("is-visible"));
-
-    const cleanUpParallax = () => {
-      if (frameRef.current !== null) cancelAnimationFrame(frameRef.current);
-    };
-
-    if (!items.length) return cleanUpParallax;
-
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reducedMotion || !("IntersectionObserver" in window)) {
-      revealAll();
-      return cleanUpParallax;
-    }
-
-    let reported = false;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        reported = true;
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          entry.target.classList.add("is-visible");
-          observer.unobserve(entry.target);
-        });
-      },
-      { threshold: 0.28 },
-    );
-
-    items.forEach((item) => observer.observe(item));
-
-    // The principles are the whole right-hand panel, so they must never stay blank.
-    // An observer always reports on setup; silence means it is not working — show everything.
-    const failsafe = window.setTimeout(() => {
-      if (reported) return;
-      observer.disconnect();
-      revealAll();
-    }, 2000);
-
-    return () => {
-      window.clearTimeout(failsafe);
-      observer.disconnect();
-      cleanUpParallax();
-    };
-  }, []);
-
-  const moveVisual = (event: PointerEvent<HTMLElement>) => {
-    const visual = visualRef.current;
-    if (!visual || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const rect = event.currentTarget.getBoundingClientRect();
-    const x = (event.clientX - rect.left) / rect.width - 0.5;
-    const y = (event.clientY - rect.top) / rect.height - 0.5;
-    if (frameRef.current !== null) cancelAnimationFrame(frameRef.current);
-    frameRef.current = requestAnimationFrame(() => {
-      visual.style.setProperty("--erk-about-parallax-x", `${(x * 28).toFixed(2)}px`);
-      visual.style.setProperty("--erk-about-parallax-y", `${(y * 20).toFixed(2)}px`);
-    });
-  };
-
-  const resetVisual = () => {
-    if (frameRef.current !== null) cancelAnimationFrame(frameRef.current);
-    visualRef.current?.style.setProperty("--erk-about-parallax-x", "0px");
-    visualRef.current?.style.setProperty("--erk-about-parallax-y", "0px");
-  };
+  const principlesRef = useRef<HTMLOListElement>(null);
+  // The principles are the whole right-hand panel, so they must never stay blank.
+  useScrollReveal(principlesRef, {
+    selector: ".erkAboutPrinciple",
+    visibleClass: "is-visible",
+    threshold: 0.28,
+    failsafeMs: 2000,
+  });
 
   return (
     <main className="erkAboutPage" id="about-top">
-      <section
-        className="erkAboutHero"
-        aria-labelledby="about-title"
-        onPointerMove={moveVisual}
-        onPointerLeave={resetVisual}
-      >
+      <section className="erkAboutHero" aria-labelledby="about-title">
         <div className="erkAboutHeroGrid" aria-hidden="true" />
         <div className="erkAboutHeroGlow" aria-hidden="true" />
-        <HeroArtwork stageRef={visualRef} />
+        <HeroArtwork />
         <div className="erkAboutHeroInner">
           <div className="erkAboutHeroCopy">
             <h1 id="about-title" className="erkAboutHeroTitle">
@@ -137,7 +74,7 @@ export function AboutExperience() {
           </div>
         </div>
         <div className="erkAboutPrinciplesPanel">
-          <ol className="erkAboutPrinciplesList">
+          <ol className="erkAboutPrinciplesList" ref={principlesRef}>
             {principles.map((principle, index) => (
               <li className="erkAboutPrinciple" key={principle.title}>
                 <span className="erkAboutPrincipleNumber">0{index + 1}</span>

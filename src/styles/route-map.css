@@ -46,24 +46,6 @@
   animation: erkRouteDraw 1.5s cubic-bezier(0.32, 0.72, 0.2, 1) backwards;
   animation-delay: calc(var(--erk-route-index) * 0.12s + 0.2s);
 }
-.erkRouteMapPulse {
-  fill: #ffffff;
-  stroke: #0e94ab;
-  stroke-width: 1.2;
-  opacity: 0;
-  animation: erkRouteFade 0.6s ease forwards;
-  animation-delay: calc(var(--erk-route-index) * 0.12s + 1.4s);
-}
-
-.erkRouteMapDotHalo {
-  fill: #ffffff;
-  fill-opacity: 0.72;
-}
-.erkRouteMapDot {
-  fill: #ffffff;
-  stroke: #00778d;
-  stroke-width: 2.2;
-}
 
 .erkRouteMapHubCore {
   fill: #00778d;
@@ -130,11 +112,6 @@
   }
   to {
     stroke-dashoffset: 0;
-  }
-}
-@keyframes erkRouteFade {
-  to {
-    opacity: 1;
   }
 }
 @keyframes erkRouteHubWave {
@@ -224,9 +201,6 @@
   .erkRouteMapArcs path {
     animation: none;
     stroke-dashoffset: 0;
-  }
-  .erkRouteMapPulse {
-    display: none;
   }
   .erkRouteMapHubWave {
     animation: none;
