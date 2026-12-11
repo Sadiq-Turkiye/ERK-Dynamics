@@ -12,6 +12,8 @@ export type Product = {
   features: string[];
   applications: string[];
   sizes: string[];
+  /** Body areas the product supports, shown on its page. */
+  focusAreas: string[];
   ctaMode: CtaMode;
   accent: string;
 };
@@ -36,6 +38,7 @@ export const products: Product[] = [
     ],
     applications: ["Maintenance", "Automotive", "Logistics", "Industrial assembly"],
     sizes: ["S/M", "L/XL"],
+    focusAreas: ["Shoulders", "Lower back", "Hips"],
     ctaMode: "quote",
     accent: "lime",
   },
@@ -59,6 +62,7 @@ export const products: Product[] = [
     ],
     applications: ["Warehousing & logistics", "Manufacturing", "Assembly", "Construction"],
     sizes: ["S/M", "L/XL"],
+    focusAreas: ["Lower back", "Hips"],
     ctaMode: "quote",
     accent: "cyan",
   },
@@ -82,6 +86,7 @@ export const products: Product[] = [
     ],
     applications: ["Overhead assembly", "Automotive", "Manufacturing", "Construction"],
     sizes: ["S/M", "L/XL"],
+    focusAreas: ["Shoulders", "Arms"],
     ctaMode: "quote",
     accent: "cyan",
   },
@@ -105,6 +110,7 @@ export const products: Product[] = [
     ],
     applications: ["Logistics & warehousing", "Construction", "Manufacturing", "Material handling"],
     sizes: ["S/M", "L/XL"],
+    focusAreas: ["Upper body", "Hips"],
     ctaMode: "quote",
     accent: "cyan",
   },

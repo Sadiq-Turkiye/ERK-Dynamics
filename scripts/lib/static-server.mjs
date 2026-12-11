@@ -28,9 +28,14 @@ export function createStaticServer(directory, { headers = {} } = {}) {
       for (const [name, value] of Object.entries(headers)) res.setHeader(name, value);
       const pathname = decodeURIComponent(new URL(req.url, "http://localhost").pathname);
       const filePath = path.resolve(root, "." + pathname);
+      // Check the resolved path, not the URL: on Windows a decoded backslash
+      // (%5C) is also a separator, so "/dir%5C.env" would otherwise reach a dotfile.
       if (
         (filePath !== root && !filePath.startsWith(root + path.sep)) ||
-        pathname.split("/").some((part) => part.startsWith("."))
+        path
+          .relative(root, filePath)
+          .split(path.sep)
+          .some((part) => part.startsWith("."))
       ) {
         res.writeHead(403).end("Forbidden");
         return;

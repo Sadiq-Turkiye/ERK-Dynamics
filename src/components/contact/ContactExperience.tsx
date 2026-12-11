@@ -1,8 +1,16 @@
 "use client";
-import { validateContact, enquiryIntent, createReference, submitEnquiry } from "@/lib/forms";
+import {
+  type FormErrors,
+  validateContact,
+  enquiryIntent,
+  createReference,
+  submitEnquiry,
+} from "@/lib/forms";
 import { site } from "@/content/site";
 import { externalLinkProps } from "@/lib/links";
+import { trackEvent } from "@/lib/analytics";
 import { FloatingField } from "@/components/forms/FloatingField";
+import { ContactRoutingDiagram } from "./ContactArtwork";
 import { helpOptions, productOptions, countryOptions, processSteps } from "@/content/contact";
 
 import Image from "next/image";
@@ -12,7 +20,7 @@ export function ContactExperience() {
   const [status, setStatus] = useState<"idle" | "sending" | "success" | "error">("idle");
   const [mapLoaded, setMapLoaded] = useState(false);
   const [reference, setReference] = useState("");
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [errors, setErrors] = useState<FormErrors>({});
   const validate = (form: HTMLFormElement) => {
     const data = new FormData(form);
     const next = validateContact(data);
@@ -29,28 +37,18 @@ export function ContactExperience() {
     if (!validate(form)) return;
     setStatus("sending");
     const data = new FormData(form);
-    const selectedInterest = String(data.get("interest") || "");
-    const intent = enquiryIntent(selectedInterest);
-    data.set("intent", intent);
+    data.set("intent", enquiryIntent(String(data.get("interest") || "")));
     const ref = createReference();
     data.set("reference", ref);
-    data.set(
-      "_subject",
-      `Enquiry (${intent}) — ${String(data.get("company") || data.get("name") || "ERK Dynamics")}`,
-    );
     try {
       await submitEnquiry(data);
       setReference(ref);
       setStatus("success");
-      window.dispatchEvent(
-        new CustomEvent("erk:analytics", { detail: { event: "contact_form_success" } }),
-      );
+      trackEvent("contact_form_success");
       form.reset();
     } catch {
       setStatus("error");
-      window.dispatchEvent(
-        new CustomEvent("erk:analytics", { detail: { event: "contact_form_failure" } }),
-      );
+      trackEvent("contact_form_failure");
     }
   };
 
@@ -197,31 +195,13 @@ export function ContactExperience() {
               </button>
               {status === "error" && (
                 <p className="field-error" role="alert">
-                  We could not send your request. Please try again or email info@erkdynamics.com.
+                  We could not send your request. Please try again or email {site.email}.
                 </p>
               )}
             </form>
           </div>
         )}
-        <svg className="contact-routing-diagram" aria-hidden="true" viewBox="0 0 430 220">
-          <path className="routing-guide" d="M18 48h102l56 62h72l58-62h106" />
-          <path className="routing-guide" d="M18 110h158M248 110h164" />
-          <path className="routing-guide" d="M18 172h102l56-62M248 110l58 62h106" />
-          <path className="routing-flow routing-flow--one" d="M18 48h102l56 62" pathLength="1" />
-          <path className="routing-flow routing-flow--two" d="M18 110h158" pathLength="1" />
-          <path className="routing-flow routing-flow--three" d="M18 172h102l56-62" pathLength="1" />
-          <g className="routing-rotor">
-            <circle cx="212" cy="110" r="43" />
-            <circle cx="212" cy="110" r="31" />
-            <path d="m212 68 14 25 29 4-21 20 5 29-27-14-27 14 5-29-21-20 29-4 14-25Z" />
-          </g>
-          <circle className="routing-core" cx="212" cy="110" r="8" />
-          <path className="routing-flow routing-flow--out" d="M248 110h164" pathLength="1" />
-          <circle className="routing-node routing-node--one" cx="18" cy="48" r="5" />
-          <circle className="routing-node routing-node--two" cx="18" cy="110" r="5" />
-          <circle className="routing-node routing-node--three" cx="18" cy="172" r="5" />
-          <circle className="routing-node routing-node--out" cx="412" cy="110" r="6" />
-        </svg>
+        <ContactRoutingDiagram />
       </section>
 
       <section className="contact-location section">
@@ -264,7 +244,7 @@ export function ContactExperience() {
             src="https://www.google.com/maps?q=Istanbul%2C%20Turkey&z=11&output=embed"
             title="ERK Dynamics — Istanbul, Turkey"
             loading="lazy"
-            referrerPolicy="no-referrer-when-downgrade"
+            referrerPolicy="strict-origin-when-cross-origin"
             onLoad={() => setMapLoaded(true)}
           />
         </div>
