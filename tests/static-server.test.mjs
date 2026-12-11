@@ -18,6 +18,13 @@ test("preview serves pages without exposing PHP source or delivering forms", asy
     assert.equal((await fetch(`${base}/missing`)).status, 404);
     assert.equal((await fetch(`${base}/%ZZ`)).status, 400);
     assert.equal((await fetch(`${base}/.htaccess`)).status, 403);
+    // A backslash is a path separator on Windows, so it must not hide a dotfile
+    // there (403). On POSIX it is an ordinary filename character (404).
+    for (const sneaky of ["/x%5C..%5C.htaccess", "/%5C.htaccess"]) {
+      const response = await fetch(`${base}${sneaky}`);
+      assert.notEqual(response.status, 200, sneaky);
+      assert.doesNotMatch(await response.text(), /private server configuration/);
+    }
     for (const method of ["GET", "POST"]) {
       const response = await fetch(`${base}/send.php`, { method });
       assert.equal(response.status, 501);

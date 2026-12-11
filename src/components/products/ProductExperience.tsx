@@ -18,14 +18,6 @@ export function ProductExperience({ product: p }: { product: Product }) {
     : featureTitle;
   const featureTitleClass =
     featureTitle.length > 32 ? "is-long" : featureTitle.length > 20 ? "is-compact" : "";
-  const primaryFocus =
-    p.name === "LiftSuit"
-      ? ["Lower back", "Hips"]
-      : p.name === "DeltaSuit"
-        ? ["Shoulders", "Arms"]
-        : p.name === "CarrySuit"
-          ? ["Upper body", "Hips"]
-          : ["Shoulders", "Lower back", "Hips"];
   useEffect(() => {
     let raf = 0;
     const update = () => {
@@ -169,7 +161,7 @@ export function ProductExperience({ product: p }: { product: Product }) {
             <dt>Primary focus</dt>
             <dd>
               <ul className="product-spec-list">
-                {primaryFocus.map((item) => (
+                {p.focusAreas.map((item) => (
                   <li key={item}>{item}</li>
                 ))}
               </ul>

@@ -1,5 +1,7 @@
 "use client";
 import { submitEnquiry } from "@/lib/forms";
+import { trackEvent } from "@/lib/analytics";
+import { site } from "@/content/site";
 
 import { FormEvent, useState } from "react";
 import { countryOptions } from "@/content/contact";
@@ -14,18 +16,12 @@ export function InquiryForm() {
     const form = event.currentTarget;
     const data = new FormData(form);
     data.set("type", "partner");
-    data.set(
-      "_subject",
-      `Partnership application — ${String(data.get("company") || data.get("name") || "ERK Dynamics")}`,
-    );
 
     try {
       await submitEnquiry(data);
       setState("sent");
       form.reset();
-      window.dispatchEvent(
-        new CustomEvent("erk:analytics", { detail: { event: "partner_application_submit" } }),
-      );
+      trackEvent("partner_application_submit");
     } catch {
       setState("error");
     }
@@ -102,7 +98,7 @@ export function InquiryForm() {
       </button>
       {state === "error" && (
         <p className="form-error" role="alert">
-          Something went wrong. Please email info@erkdynamics.com.
+          Something went wrong. Please email {site.email}.
         </p>
       )}
     </form>

@@ -1,6 +1,6 @@
 # Security review and operational requirements
 
-Review date: **21 November 2026**. Scope: source code, dependencies, the PHP mail endpoint, exported assets, generated host policy and read-only public HTTP responses. No live form messages were sent. This is a code/deployment review, not a penetration-test certification or a guarantee that the host and accounts are secure.
+Review date: **21 November 2026**, re-reviewed **11 December 2026** (see below). Scope: source code, dependencies, the PHP mail endpoint, exported assets, generated host policy and read-only public HTTP responses. No live form messages were sent. This is a code/deployment review, not a penetration-test certification or a guarantee that the host and accounts are secure.
 
 ## Findings and status
 
@@ -17,6 +17,14 @@ Review date: **21 November 2026**. Scope: source code, dependencies, the PHP mai
 | Static preview              | PHP and hidden configuration files must not be served as source                                                             | Requests are refused; preview binds only to localhost                                            |
 | Secrets                     | Pattern scan found no matching private-key, GitHub-token, AWS-access-key or Stripe-live-key signatures in maintained source | Limited pattern scan; does not prove all possible secrets absent or inspect all historic commits |
 | Abuse/rate limits           | Anonymous forms can be targeted by direct scripted requests; origin headers can be forged outside browsers                  | Host/edge rate limiting still required                                                           |
+
+## Re-review, 11 December 2026
+
+- **Dependencies**: `npm audit` reported a critical `cross-spawn` advisory (Windows command injection) and a low `minimatch` advisory, both in development tooling only (ESLint), never shipped to the site. Fixed with a non-breaking `npm audit fix`; the audit now reports zero vulnerabilities.
+- **Static preview**: on Windows, a request such as `/dir%5C.env` decoded to a backslash path separator and bypassed the dotfile block, serving hidden files from the preview directory. The server now checks the resolved path; a regression test covers it. The preview binds to localhost only, so exposure was local.
+- **Map embed**: the contact page's Google Maps frame used `no-referrer-when-downgrade`, sending the full page URL to Google. It now uses `strict-origin-when-cross-origin`, matching the site's own policy.
+- **Forms**: both forms sent a `_subject` field that `send.php` deliberately ignores; it is no longer sent. `send.php` was reviewed again (method/origin/size/type checks, scalar-only fields, email and header-injection controls, server-built headers, generic errors) and needed no change.
+- **Unchanged open items**: no application rate limiting or CAPTCHA; host/edge rate limiting and the host acceptance requirements below remain required.
 
 ## Generated security policy
 
