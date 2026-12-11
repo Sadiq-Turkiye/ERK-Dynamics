@@ -8,10 +8,10 @@ export const site = {
   logo: "/media/erk-dragonfly.png",
   socialImage: "/seo/erk-dynamics.png",
   email: "info@erkdynamics.com",
-  phone: "+90 537 257 45 43",
-  phoneHref: "tel:+905372574543",
+  phone: "+90 541 340 36 89",
+  phoneHref: "tel:+905413403689",
   whatsapp:
-    "https://wa.me/905372574543?text=Hello%20ERK%20Dynamics%2C%20I%20would%20like%20to%20discuss%20an%20industrial%20technology%20requirement.",
+    "https://wa.me/905413403689?text=Hello%20ERK%20Dynamics%2C%20I%20would%20like%20to%20discuss%20an%20industrial%20technology%20requirement.",
   linkedIn: "https://www.linkedin.com/company/erkdynamics/",
   location: "Istanbul, Türkiye",
 } as const;

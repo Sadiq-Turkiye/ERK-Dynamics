@@ -56,9 +56,19 @@ export default function PartnersPage() {
                       Ask about {partner.name} <span className="site-arrow" aria-hidden="true" />
                     </Link>
                   )}
-                  <Link className="button partner-products-button" href="/products-services">
-                    Products &amp; Services <span className="site-arrow" aria-hidden="true" />
-                  </Link>
+                  {partner.productsHref ? (
+                    <a
+                      className="button partner-products-button"
+                      href={partner.productsHref}
+                      {...externalLinkProps}
+                    >
+                      Products &amp; Services <span className="site-arrow" aria-hidden="true" />
+                    </a>
+                  ) : (
+                    <Link className="button partner-products-button" href="/products-services">
+                      Products &amp; Services <span className="site-arrow" aria-hidden="true" />
+                    </Link>
+                  )}
                 </div>
               </div>
             </article>
